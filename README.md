@@ -1,7 +1,9 @@
 # आय प्रमाण पत्र — तहसील कार्य-पटल
 **Income Certificate Desk for a UP Tehsil, in Hindi**
 
-**Live:** `<add deployed URL>` · Demo password for every account: `demo@123`
+**Live:** https://kenpath-assignment-s0xd.onrender.com · Demo password for every account: `demo@123`
+
+> Hosted on Render's free tier: if nobody has visited for 15 minutes, the first load takes about a minute while the server wakes up.
 
 | Role | Username | What they do |
 |---|---|---|
