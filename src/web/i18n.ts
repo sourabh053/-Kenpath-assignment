@@ -1,0 +1,96 @@
+import { createContext, useContext } from 'react';
+
+const hi = {
+  appName: 'आय प्रमाण पत्र — तहसील कार्य-पटल',
+  tehsil: 'तहसील सदर, बाराबंकी',
+  login: 'प्रवेश करें', username: 'उपयोगकर्ता नाम', password: 'पासवर्ड', logout: 'बाहर निकलें',
+  demoAccounts: 'डेमो खाते (एक क्लिक में प्रवेश)', badLogin: 'उपयोगकर्ता नाम या पासवर्ड गलत है।',
+  myQueue: 'मेरी कार्य-सूची', allOpen: 'सभी लंबित', closed: 'निस्तारित', search: 'नाम, ग्राम या आवेदन संख्या खोजें',
+  emptyQueue: 'आपकी सूची में कोई फ़ाइल लंबित नहीं है।',
+  daysLeft: (n: number) => (n < 0 ? `${-n} दिन विलंब` : n === 0 ? 'आज अंतिम दिन' : `${n} दिन शेष`),
+  aiFlags: (n: number) => `AI: ${n} आपत्ति`, sentBack: 'वापस आई फ़ाइल',
+  impact: 'प्रभाव माप', open: 'लंबित', overdue: 'समय-सीमा पार', rework: 'वापसी दर', avgDays: 'निर्णय में औसत दिन',
+  aiAgree: 'AI सुझाव स्वीकार', aiCost: 'AI लागत (कुल)', aiCostPerFile: 'AI लागत प्रति फ़ाइल', stepTime: 'हर चरण में औसत समय', hours: 'घंटे', calls: 'कॉल', cacheHits: 'कैश से',
+  demoData: 'बीज (डेमो) डेटा सहित',
+  back: 'सूची पर लौटें', declaredIncome: 'स्व-घोषित वार्षिक आय', purpose: 'प्रयोजन', village: 'ग्राम', mobile: 'मोबाइल', submitted: 'आवेदन तिथि',
+  documents: 'संलग्न दस्तावेज़', addDocument: 'दस्तावेज़ की फ़ोटो/PDF जोड़ें', docLabel: 'दस्तावेज़ का नाम',
+  withRole: (r: string) => `यह फ़ाइल अभी ${r} के पास है।`,
+  noting: 'नोटशीट (फ़ाइल का इतिहास)',
+  aiNote: 'AI सुझाव — अंतिम निर्णय आपका है', aiOff: 'AI सहायता उपलब्ध नहीं (GEMINI_API_KEY सेट नहीं)। आप बिना AI के काम जारी रख सकते हैं।',
+  aiRunning: 'AI जाँच कर रहा है…', aiRerun: 'दोबारा चलाएँ', aiFailed: 'AI से उत्तर नहीं मिला। दोबारा प्रयास करें या बिना AI के आगे बढ़ें।',
+  note: 'टिप्पणी', noteRequired: 'इस कार्य के लिए टिप्पणी आवश्यक है।',
+  // step 1
+  runDocCheck: 'AI से दस्तावेज़ मिलान करें', extracted: 'दस्तावेज़ों से निकाली गई जानकारी', mismatches: 'असंगतियाँ', missingDocs: 'अनुपस्थित दस्तावेज़',
+  major: 'गंभीर', minor: 'मामूली', forward: 'लेखपाल को सत्यापन हेतु भेजें', returnToApplicant: 'आवेदक को लौटाएँ',
+  suggests: 'सुझाव', name: 'नाम', father: 'पिता/पति', address: 'पता', document: 'दस्तावेज़',
+  // step 2
+  fieldNotes: 'स्थलीय नोट्स', fieldNotesHint: 'जैसे बोलते हैं वैसे लिखें या माइक दबाकर बोलें: "0.6 हेक्टेयर ज़मीन, गेहूँ-धान, दो भैंस, बेटा दिल्ली में ₹8000 महीना…"',
+  speak: 'बोलकर लिखें', stopSpeak: 'रोकें', draftReport: 'AI से आख्या तैयार करें', incomeSources: 'आय के स्रोत', source: 'स्रोत', amount: 'वार्षिक राशि (₹)', basis: 'सत्यापन का आधार',
+  addRow: 'स्रोत जोड़ें', remove: 'हटाएँ', total: 'कुल सत्यापित आय', reportText: 'आख्या', gaps: 'आख्या में छूटी बातें', submitReport: 'आख्या प्रस्तुत करें',
+  diff: (p: number) => `घोषित आय से ${p > 0 ? '+' : ''}${p}% अंतर`, diffWarn: '20% से अधिक अंतर — आख्या में कारण अवश्य लिखें',
+  // step 3
+  runReview: 'AI से नियमों के अनुसार समीक्षा करें', redFlags: 'नियमों के अनुसार कमियाँ', noFlags: 'नियमों के अनुसार कोई कमी नहीं मिली।', rule: 'नियम',
+  recommendApprove: 'जारी करने की संस्तुति', recommendReject: 'अस्वीकृति की संस्तुति', sendRecommendation: 'तहसीलदार को संस्तुति भेजें', sendBack: 'लेखपाल को पुनः सत्यापन हेतु लौटाएँ',
+  // step 4
+  riSays: 'राजस्व निरीक्षक की संस्तुति', yourDecision: 'आपका निर्णय', issue: 'प्रमाण पत्र जारी करें', reject: 'अस्वीकार करें', reason: 'कारण / टिप्पणी',
+  draftOrder: 'AI से आदेश का मसौदा बनाएँ', orderText: 'आदेश का पाठ', orderRequired: 'आदेश का पाठ आवश्यक है।',
+  confirmApprove: 'प्रमाण पत्र जारी करें? यह अंतिम निर्णय है।', confirmReject: 'आवेदन अस्वीकार करें? यह अंतिम निर्णय है।',
+  fieldReport: 'लेखपाल आख्या', recommendation: 'संस्तुति', order: 'अंतिम आदेश', done: 'कार्य दर्ज हो गया।',
+  stampApproved: 'स्वीकृत', stampRejected: 'अस्वीकृत', stampReturned: 'वापस',
+  steps: { doc_check: 'दस्तावेज़ जाँच', field_verification: 'स्थलीय सत्यापन', review: 'राजस्व निरीक्षक संस्तुति', decision: 'तहसीलदार निर्णय',
+    approved: 'प्रमाण पत्र जारी', rejected: 'अस्वीकृत', returned_to_applicant: 'आवेदक को वापस' } as Record<string, string>,
+  roles: { operator: 'तहसील ऑपरेटर', lekhpal: 'लेखपाल', ri: 'राजस्व निरीक्षक', tehsildar: 'तहसीलदार', csc: 'जन सेवा केंद्र' } as Record<string, string>,
+  actions: { submitted: 'आवेदन प्राप्त हुआ', forward: 'सत्यापन हेतु लेखपाल को भेजा', return_to_applicant: 'आवेदक को लौटाया', submit_report: 'स्थलीय आख्या प्रस्तुत की',
+    recommend: 'संस्तुति भेजी', send_back: 'पुनः सत्यापन हेतु लौटाया', approve: 'प्रमाण पत्र जारी किया', reject: 'आवेदन अस्वीकार किया' } as Record<string, string>,
+  outcomes: { accepted: 'AI सुझाव जैसा का तैसा स्वीकार', edited: 'AI सुझाव संपादित कर स्वीकार', overridden: 'AI सुझाव से भिन्न निर्णय' } as Record<string, string>,
+  suggestions: { forward: 'आगे भेजें', return_to_applicant: 'आवेदक को लौटाएँ', approve: 'जारी करें', reject: 'अस्वीकार करें', send_back: 'पुनः सत्यापन', report: 'आख्या' } as Record<string, string>,
+};
+
+type Dict = typeof hi;
+
+const en: Dict = {
+  ...hi,
+  appName: 'Income Certificate — Tehsil Desk', tehsil: 'Tehsil Sadar, Barabanki',
+  login: 'Sign in', username: 'Username', password: 'Password', logout: 'Sign out',
+  demoAccounts: 'Demo accounts (one-click sign in)', badLogin: 'Wrong username or password.',
+  myQueue: 'My queue', allOpen: 'All pending', closed: 'Closed', search: 'Search name, village or application no.',
+  emptyQueue: 'Nothing pending in your queue.',
+  daysLeft: (n) => (n < 0 ? `${-n} days late` : n === 0 ? 'Due today' : `${n} days left`),
+  aiFlags: (n) => `AI: ${n} issue${n > 1 ? 's' : ''}`, sentBack: 'Sent back',
+  impact: 'Impact', open: 'Pending', overdue: 'Past deadline', rework: 'Rework rate', avgDays: 'Avg days to decision',
+  aiAgree: 'AI suggestion accepted', aiCost: 'AI cost (total)', aiCostPerFile: 'AI cost per file', stepTime: 'Average time per step', hours: 'hrs', calls: 'calls', cacheHits: 'from cache',
+  demoData: 'includes seeded demo data',
+  back: 'Back to list', declaredIncome: 'Declared annual income', purpose: 'Purpose', village: 'Village', mobile: 'Mobile', submitted: 'Applied on',
+  documents: 'Attached documents', addDocument: 'Add document photo/PDF', docLabel: 'Document name',
+  withRole: (r) => `This file is currently with the ${r}.`,
+  noting: 'Note sheet (file history)',
+  aiNote: 'AI suggestion — the final call is yours', aiOff: 'AI assistance unavailable (GEMINI_API_KEY not set). You can keep working without AI.',
+  aiRunning: 'AI is checking…', aiRerun: 'Run again', aiFailed: 'No answer from AI. Retry or continue without AI.',
+  note: 'Note', noteRequired: 'A note is required for this action.',
+  runDocCheck: 'Cross-check documents with AI', extracted: 'Read from documents', mismatches: 'Mismatches', missingDocs: 'Missing documents',
+  major: 'Major', minor: 'Minor', forward: 'Send to Lekhpal for verification', returnToApplicant: 'Return to applicant',
+  suggests: 'Suggests', name: 'Name', father: 'Father/Husband', address: 'Address', document: 'Document',
+  fieldNotes: 'Field notes', fieldNotesHint: 'Write as you speak, or tap the mic and speak in Hindi.',
+  speak: 'Dictate', stopSpeak: 'Stop', draftReport: 'Draft report with AI', incomeSources: 'Income sources', source: 'Source', amount: 'Annual amount (₹)', basis: 'Verified by',
+  addRow: 'Add source', remove: 'Remove', total: 'Total verified income', reportText: 'Report', gaps: 'Missing from report', submitReport: 'Submit report',
+  diff: (p) => `${p > 0 ? '+' : ''}${p}% vs declared`, diffWarn: 'More than 20% off — state the reason in the report',
+  runReview: 'Review against rules with AI', redFlags: 'Issues under the rules', noFlags: 'No issues found under the rules.', rule: 'Rule',
+  recommendApprove: 'Recommend issuing', recommendReject: 'Recommend rejecting', sendRecommendation: 'Send recommendation to Tehsildar', sendBack: 'Send back to Lekhpal',
+  riSays: 'Revenue Inspector recommends', yourDecision: 'Your decision', issue: 'Issue certificate', reject: 'Reject', reason: 'Reason / note',
+  draftOrder: 'Draft order with AI', orderText: 'Order text', orderRequired: 'Order text is required.',
+  confirmApprove: 'Issue the certificate? This is final.', confirmReject: 'Reject the application? This is final.',
+  fieldReport: 'Lekhpal report', recommendation: 'Recommendation', order: 'Final order', done: 'Action recorded.',
+  stampApproved: 'Issued', stampRejected: 'Rejected', stampReturned: 'Returned',
+  steps: { doc_check: 'Document check', field_verification: 'Field verification', review: 'RI recommendation', decision: 'Tehsildar decision',
+    approved: 'Certificate issued', rejected: 'Rejected', returned_to_applicant: 'Returned to applicant' },
+  roles: { operator: 'Tehsil operator', lekhpal: 'Lekhpal', ri: 'Revenue Inspector', tehsildar: 'Tehsildar', csc: 'Common Service Centre' },
+  actions: { submitted: 'Application received', forward: 'Sent to Lekhpal', return_to_applicant: 'Returned to applicant', submit_report: 'Field report submitted',
+    recommend: 'Recommendation sent', send_back: 'Sent back for re-verification', approve: 'Certificate issued', reject: 'Application rejected' },
+  outcomes: { accepted: 'AI suggestion accepted as is', edited: 'AI suggestion edited, then accepted', overridden: 'Decided differently from AI' },
+  suggestions: { forward: 'Forward', return_to_applicant: 'Return', approve: 'Issue', reject: 'Reject', send_back: 'Re-verify', report: 'Report' },
+};
+
+export const dicts = { hi, en };
+export type Lang = keyof typeof dicts;
+export const LangContext = createContext<Dict>(hi);
+export const useT = () => useContext(LangContext);

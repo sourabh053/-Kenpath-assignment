@@ -1,0 +1,17 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: aay }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    profiles: [full]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/aay
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports: ["3001:3001"]
+    depends_on: [db]
+volumes:
+  pgdata:
